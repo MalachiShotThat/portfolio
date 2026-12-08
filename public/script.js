@@ -1,106 +1,156 @@
-document.getElementById("year").textContent = new Date().getFullYear();
+const $ = (s, r = document) => r.querySelector(s);
 
-const revealItems = document.querySelectorAll(".tile, .film-card");
-
-if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry, i) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => entry.target.classList.add("is-in"), i * 70);
-          io.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.15, rootMargin: "0px 0px -60px 0px" }
-  );
-  revealItems.forEach((el) => io.observe(el));
-} else {
-  revealItems.forEach((el) => el.classList.add("is-in"));
-}
-
-const lightbox = document.getElementById("lightbox");
-const lightboxMedia = document.getElementById("lightboxMedia");
-const lightboxCaption = document.getElementById("lightboxCaption");
-const closeBtn = document.getElementById("lightboxClose");
-let lastFocused = null;
-
-function isDirectVideo(url) {
-  return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
-}
-
-function openLightbox(el) {
-  const videoUrl = el.dataset.video;
-  const media = el.querySelector(".tile__media, .film-card__media");
-  const img = media ? media.querySelector("img") : null;
-
-  lightboxMedia.innerHTML = "";
-
-  if (videoUrl) {
-    if (isDirectVideo(videoUrl)) {
-      const video = document.createElement("video");
-      video.src = videoUrl;
-      video.controls = true;
-      video.autoplay = true;
-      video.playsInline = true;
-      lightboxMedia.appendChild(video);
-    } else {
-      const iframe = document.createElement("iframe");
-      iframe.src = videoUrl + (videoUrl.includes("?") ? "&" : "?") + "autoplay=1";
-      iframe.allow = "autoplay; fullscreen; picture-in-picture";
-      iframe.allowFullscreen = true;
-      lightboxMedia.appendChild(iframe);
-    }
-  } else if (img) {
-    const clone = document.createElement("img");
-    clone.src = img.currentSrc || img.src;
-    clone.alt = img.alt || "";
-    lightboxMedia.appendChild(clone);
-  } else if (media) {
-    const div = document.createElement("div");
-    div.className = media.className;
-    div.style.height = "100%";
-    lightboxMedia.appendChild(div);
+function media(file, alt) {
+  const d = document.createElement("div");
+  d.className = "media";
+  if (file) {
+    const i = document.createElement("img");
+    i.src = "/images/" + file;
+    i.alt = alt || "";
+    i.loading = "lazy";
+    i.addEventListener("error", () => i.remove());
+    d.appendChild(i);
   }
-
-  lightboxCaption.textContent = el.dataset.caption || "";
-
-  if (el.classList.contains("film-card") && !videoUrl) {
-    const note = document.createElement("p");
-    note.className = "lightbox__note";
-    note.textContent = "Video not linked yet — add an embed URL to data-video on this card.";
-    lightboxMedia.after(note);
-  }
-
-  lastFocused = document.activeElement;
-  lightbox.hidden = false;
-  document.body.style.overflow = "hidden";
-  closeBtn.focus();
+  return d;
 }
 
-function closeLightbox() {
-  lightbox.hidden = true;
-  lightboxMedia.innerHTML = "";
-  document.body.style.overflow = "";
-  if (lastFocused) lastFocused.focus();
-}
+function renderTopbar(data) {
+  const bar = document.getElementById("topbar");
+  if (!bar) return;
 
-document.querySelectorAll(".tile, .film-card").forEach((el) => {
-  el.addEventListener("click", () => openLightbox(el));
-  el.setAttribute("tabindex", "0");
-  el.setAttribute("role", "button");
-  el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openLightbox(el);
-    }
+  const logo = document.createElement("a");
+  logo.className = "logo";
+  logo.href = "/";
+  const img = document.createElement("img");
+  img.src = "/logo.png";
+  img.alt = "Malachi Clark";
+  img.addEventListener("error", () => img.remove());
+  logo.appendChild(img);
+
+  const nav = document.createElement("nav");
+  nav.className = "nav";
+  const here = location.pathname.replace(/\/$/, "") || "/";
+  (data.nav || []).forEach((item) => {
+    const a = document.createElement("a");
+    a.href = item.href;
+    a.textContent = item.label;
+    const target = item.href.replace(/\/$/, "") || "/";
+    if (here === target) a.classList.add("is-active");
+    nav.appendChild(a);
   });
-});
 
-closeBtn.addEventListener("click", closeLightbox);
-lightbox.addEventListener("click", (e) => {
-  if (e.target === lightbox) closeLightbox();
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !lightbox.hidden) closeLightbox();
-});
+  bar.appendChild(logo);
+  bar.appendChild(nav);
+}
+
+function renderWork() {
+  const w = document.getElementById("workSection");
+  if (!w) return;
+  w.innerHTML =
+    '<h2 class="work__title">WORK WITH ME</h2>' +
+    '<div class="work__contact">' +
+    '<div><span class="label">PHONE</span><a href="tel:+16822266373">(682) 226-6373</a></div>' +
+    '<div><span class="label">EMAIL</span><a href="mailto:Malachi@MalachiShotThat.org">Malachi@MalachiShotThat.org</a></div>' +
+    '</div>';
+}
+
+function renderFooter() {
+  const f = document.getElementById("siteFooter");
+  if (!f) return;
+  f.innerHTML =
+    '<a href="mailto:Malachi@MalachiShotThat.org">Malachi@MalachiShotThat.org</a>' +
+    '<span>© ' + new Date().getFullYear() + ' Malachi Clark</span>';
+}
+
+function renderHome(data) {
+  const h = data.home || {};
+
+  const f = document.querySelector('[data-img="feature"]');
+  if (f && h.feature) f.appendChild(media(h.feature.file, h.feature.label));
+
+  const p = document.querySelector('[data-img="portrait"]');
+  if (p && h.portrait) p.appendChild(media(h.portrait.file, ""));
+
+  const track = document.getElementById("slideTrack");
+  if (track) (h.slideshow || []).forEach((file) => track.appendChild(media(file, "")));
+
+  const grid = document.getElementById("collageGrid");
+  if (grid) (h.bestPhotos || []).forEach((file) => grid.appendChild(media(file, "")));
+
+  const prev = document.getElementById("slidePrev");
+  const next = document.getElementById("slideNext");
+  if (track && prev && next) {
+    const step = () => {
+      const first = track.querySelector(".media");
+      return first ? first.getBoundingClientRect().width + 20 : 400;
+    };
+    prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+    next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+  }
+}
+
+function renderPage(data, slug) {
+  const page = (data.pages || []).find((p) => p.slug === slug);
+  const title = document.getElementById("pageTitle");
+  if (page && title) title.textContent = page.title;
+  const grid = document.getElementById("collageGrid");
+  if (grid && page) (page.images || []).forEach((file) => grid.appendChild(media(file, "")));
+}
+
+function renderSocial(data) {
+  const social = data.social || {};
+
+  const linkBox = document.getElementById("socialLink");
+  if (linkBox && social.link && social.link.href) {
+    const a = document.createElement("a");
+    a.href = social.link.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = social.link.label || "See all Short Form Content Here";
+    linkBox.appendChild(a);
+  }
+
+  const grid = document.getElementById("socialGrid");
+  if (!grid) return;
+
+  const list = social.embeds || [];
+  list.forEach((url) => {
+    const bq = document.createElement("blockquote");
+    bq.className = "instagram-media";
+    bq.setAttribute("data-instgrm-permalink", url);
+    bq.setAttribute("data-instgrm-version", "14");
+    grid.appendChild(bq);
+  });
+
+  if (list.length) {
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.instagram.com/embed.js";
+    document.body.appendChild(s);
+  }
+}
+
+async function load() {
+  try {
+    const r = await fetch("/gallery.json", { cache: "no-cache" });
+    return await r.json();
+  } catch (e) {
+    return {};
+  }
+}
+
+(async function init() {
+  const data = await load();
+  renderTopbar(data);
+  renderFooter();
+
+  const slug = document.body.dataset.page;
+  if (!slug || slug === "home") {
+    renderHome(data);
+    renderWork();
+  } else if (slug === "social") {
+    renderSocial(data);
+  } else {
+    renderPage(data, slug);
+  }
+})();
