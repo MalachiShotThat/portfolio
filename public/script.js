@@ -73,15 +73,17 @@ function renderFooter() {
     '<span>© ' + new Date().getFullYear() + ' Malachi Clark</span>';
 }
 
-/* ---------- slideshow: always centred ---------- */
+/* ---------- slideshow: JS owns the centring ---------- */
 function setupSlideshow(track) {
   const slides = () => Array.from(track.querySelectorAll(".media"));
 
   const centre = (index, smooth) => {
     const list = slides();
-    const s = list[Math.max(0, Math.min(index, list.length - 1))];
-    if (!s) return;
+    if (!list.length) return;
+    const i = Math.max(0, Math.min(index, list.length - 1));
+    const s = list[i];
     const left = s.offsetLeft - (track.clientWidth - s.clientWidth) / 2;
+
     if (smooth) {
       track.scrollTo({ left, behavior: "smooth" });
     } else {
@@ -105,12 +107,21 @@ function setupSlideshow(track) {
     return best;
   };
 
-  requestAnimationFrame(() => centre(0, false));
-  window.addEventListener("load", () => centre(nearest(), false));
-  window.addEventListener("resize", () => centre(nearest(), false));
+  const recentre = () => centre(nearest(), false);
 
-  const firstImg = track.querySelector("img");
-  if (firstImg) firstImg.addEventListener("load", () => centre(nearest(), false));
+  requestAnimationFrame(() => centre(0, false));
+  window.addEventListener("load", recentre);
+  window.addEventListener("resize", recentre);
+  window.addEventListener("orientationchange", () => setTimeout(recentre, 250));
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(recentre).observe(track);
+  }
+
+  slides().forEach((s) => {
+    const img = s.querySelector("img");
+    if (img) img.addEventListener("load", recentre);
+  });
 
   const prev = document.getElementById("slidePrev");
   const next = document.getElementById("slideNext");
