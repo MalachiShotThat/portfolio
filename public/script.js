@@ -19,6 +19,7 @@ function media(file, alt) {
     i.src = "/images/" + file;
     i.alt = alt || "";
     i.loading = "lazy";
+    i.decoding = "async";
     i.addEventListener("error", () => i.remove());
     d.appendChild(i);
   }
@@ -89,7 +90,57 @@ function renderFooter() {
     '</div>';
 }
 
-/* ---------- slideshow: buttons only ---------- */
+/* ---------- splash video ---------- */
+function initSplash(data) {
+  const cfg = data.splash;
+  if (!cfg || !cfg.video) return;
+  if (sessionStorage.getItem("splashSeen") === "1") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const overlay = document.createElement("div");
+  overlay.className = "splash";
+
+  const video = document.createElement("video");
+  video.src = "/" + cfg.video;
+  video.muted = true;
+  video.defaultMuted = true;
+  video.autoplay = true;
+  video.playsInline = true;
+  video.setAttribute("playsinline", "");
+  video.setAttribute("muted", "");
+  video.preload = "auto";
+  if (cfg.poster) video.poster = "/" + cfg.poster;
+
+  const skip = document.createElement("button");
+  skip.className = "splash__skip";
+  skip.type = "button";
+  skip.textContent = "Skip";
+
+  overlay.appendChild(video);
+  overlay.appendChild(skip);
+  document.body.appendChild(overlay);
+  document.body.style.overflow = "hidden";
+
+  let finished = false;
+  const done = () => {
+    if (finished) return;
+    finished = true;
+    try { sessionStorage.setItem("splashSeen", "1"); } catch (e) {}
+    overlay.classList.add("is-done");
+    document.body.style.overflow = "";
+    setTimeout(() => overlay.remove(), 600);
+  };
+
+  video.addEventListener("ended", done);
+  video.addEventListener("error", done);
+  skip.addEventListener("click", done);
+  setTimeout(done, 9000);
+
+  const p = video.play();
+  if (p && p.catch) p.catch(done);
+}
+
+/* ---------- slideshow ---------- */
 function setupSlideshow(track) {
   const viewport = track.parentElement;
   const slides = () => Array.from(track.querySelectorAll(".media"));
@@ -163,7 +214,7 @@ function initLightbox() {
   });
 }
 
-/* ---------- casual save deterrents ---------- */
+/* ---------- save deterrents ---------- */
 function protectImages() {
   document.addEventListener("contextmenu", (e) => {
     if (e.target.closest("img")) e.preventDefault();
@@ -252,6 +303,7 @@ async function load() {
 
   const slug = document.body.dataset.page;
   if (!slug || slug === "home") {
+    initSplash(data);
     renderHome(data);
     renderWork();
   } else if (slug === "social") {
