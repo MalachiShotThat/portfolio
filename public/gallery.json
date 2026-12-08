@@ -1,0 +1,41 @@
+{
+  "nav": [
+    { "label": "Home", "href": "/" },
+    { "label": "Basketball", "href": "/basketball" },
+    { "label": "Football", "href": "/football" },
+    { "label": "Volleyball", "href": "/volleyball" },
+    { "label": "Other Sports", "href": "/other-sports" },
+    { "label": "Portrait", "href": "/portrait" },
+    { "label": "Social Media", "href": "/social" }
+  ],
+  "home": {
+    "feature": { "file": "sports-photography.jpg", "label": "SPORTS PHOTOGRAPHY" },
+    "portrait": { "file": "image-of-me.jpg" },
+    "slideshow": ["slide-1.jpg", "slide-2.jpg", "slide-3.jpg", "slide-4.jpg", "slide-5.jpg"],
+    "bestPhotos": ["best-1.jpg", "best-2.jpg", "best-3.jpg", "best-4.jpg", "best-5.jpg", "best-6.jpg"]
+  },
+  "pages": [
+    { "slug": "basketball", "title": "Basketball", "images": ["basketball-1.jpg", "basketball-2.jpg", "basketball-3.jpg", "basketball-4.jpg", "basketball-5.jpg", "basketball-6.jpg"] },
+    { "slug": "football", "title": "Football", "images": ["football-1.jpg", "football-2.jpg", "football-3.jpg", "football-4.jpg", "football-5.jpg", "football-6.jpg"] },
+    { "slug": "volleyball", "title": "Volleyball", "images": ["volleyball-1.jpg", "volleyball-2.jpg", "volleyball-3.jpg", "volleyball-4.jpg", "volleyball-5.jpg", "volleyball-6.jpg"] },
+    { "slug": "other-sports", "title": "Other Sports", "images": ["other-sports-1.jpg", "other-sports-2.jpg", "other-sports-3.jpg", "other-sports-4.jpg", "other-sports-5.jpg", "other-sports-6.jpg"] },
+    { "slug": "portrait", "title": "Portrait", "images": ["portrait-1.jpg", "portrait-2.jpg", "portrait-3.jpg", "portrait-4.jpg"] }
+  ],
+  "social": {
+    "link": {
+      "label": "See all Short Form Content Here",
+      "href": "https://drive.google.com/drive/folders/1W3GpZfqLnAHVdmf-y8XTdU65Jw7p8GUm?usp=sharing"
+    },
+    "embeds": [
+      "https://www.instagram.com/reel/DgomG7OOHEl/",
+      "https://www.instagram.com/p/DgoOtV9n-Cj/",
+      "https://www.instagram.com/p/DglHAUCH7d6/",
+      "https://www.instagram.com/p/DgCbkh3Fdq_/",
+      "https://www.instagram.com/p/DfX20BCn5KR/",
+      "https://www.instagram.com/p/DTlnXRYEpn6/",
+      "https://www.instagram.com/reel/Dgd2NF6gogx/",
+      "https://www.instagram.com/reel/Df-pBeeK1Ti/",
+      "https://www.instagram.com/reel/DfXzv44q5Dr/"
+    ]
+  }
+}
