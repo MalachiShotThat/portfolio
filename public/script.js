@@ -1,5 +1,15 @@
 const $ = (s, r = document) => r.querySelector(s);
 
+const logoHref = (data) => (data && data.logo) || "/logo.png";
+
+function applyFavicon(href) {
+  document.querySelectorAll('link[rel="icon"]').forEach((l) => l.remove());
+  const link = document.createElement("link");
+  link.rel = "icon";
+  link.href = href;
+  document.head.appendChild(link);
+}
+
 function media(file, alt) {
   const d = document.createElement("div");
   d.className = "media";
@@ -22,7 +32,7 @@ function renderTopbar(data) {
   logo.className = "logo";
   logo.href = "/";
   const img = document.createElement("img");
-  img.src = "/logo.png";
+  img.src = logoHref(data);
   img.alt = "Malachi Clark";
   img.addEventListener("error", () => img.remove());
   logo.appendChild(img);
@@ -141,6 +151,7 @@ async function load() {
 
 (async function init() {
   const data = await load();
+  applyFavicon(logoHref(data));
   renderTopbar(data);
   renderFooter();
 
