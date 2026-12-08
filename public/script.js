@@ -95,7 +95,7 @@ function initSplash(data) {
   const cfg = data.splash;
   if (!cfg || !cfg.video) return;
   if (sessionStorage.getItem("splashSeen") === "1") return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!window.matchMedia("(max-width: 820px) and (pointer: coarse)").matches) return;
 
   const overlay = document.createElement("div");
   overlay.className = "splash";
