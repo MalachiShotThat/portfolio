@@ -5,7 +5,6 @@
     { "label": "Basketball", "href": "/basketball" },
     { "label": "Football", "href": "/football" },
     { "label": "Volleyball", "href": "/volleyball" },
-    { "label": "Other Sports", "href": "/other-sports" },
     { "label": "Portrait", "href": "/portrait" },
     { "label": "Social Media", "href": "/social" }
   ],
@@ -19,7 +18,6 @@
     { "slug": "basketball", "title": "Basketball", "images": ["basketball-1.jpg", "basketball-2.jpg", "basketball-3.jpg", "basketball-4.jpg", "basketball-5.jpg", "basketball-6.jpg"] },
     { "slug": "football", "title": "Football", "images": ["football-1.jpg", "football-2.jpg", "football-3.jpg", "football-4.jpg", "football-5.jpg", "football-6.jpg"] },
     { "slug": "volleyball", "title": "Volleyball", "images": ["volleyball-1.jpg", "volleyball-2.jpg", "volleyball-3.jpg", "volleyball-4.jpg", "volleyball-5.jpg", "volleyball-6.jpg"] },
-    { "slug": "other-sports", "title": "Other Sports", "images": ["other-sports-1.jpg", "other-sports-2.jpg", "other-sports-3.jpg", "other-sports-4.jpg", "other-sports-5.jpg", "other-sports-6.jpg"] },
     { "slug": "portrait", "title": "Portrait", "images": ["portrait-1.jpg", "portrait-2.jpg", "portrait-3.jpg", "portrait-4.jpg"] }
   ],
   "social": {
