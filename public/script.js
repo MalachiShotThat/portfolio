@@ -26,6 +26,20 @@ function media(file, alt) {
   return d;
 }
 
+/* a tile that removes itself if the photo doesn't exist */
+function autoMedia(file) {
+  const d = document.createElement("div");
+  d.className = "media media--auto";
+  const i = document.createElement("img");
+  i.src = "/images/" + file;
+  i.alt = "";
+  i.loading = "lazy";
+  i.decoding = "async";
+  i.addEventListener("error", () => d.remove());
+  d.appendChild(i);
+  return d;
+}
+
 function renderTopbar(data) {
   const bar = document.getElementById("topbar");
   if (!bar) return;
@@ -90,12 +104,19 @@ function renderFooter() {
     '</div>';
 }
 
-/* ---------- splash video ---------- */
+/* ---------- splash: phones only ---------- */
+function isPhone() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|Opera Mini/i.test(ua)) return true;
+  return window.matchMedia("(max-width: 820px) and (pointer: coarse)").matches;
+}
+
 function initSplash(data) {
   const cfg = data.splash;
   if (!cfg || !cfg.video) return;
+  if (!isPhone()) return;
   if (sessionStorage.getItem("splashSeen") === "1") return;
-  if (!window.matchMedia("(max-width: 820px) and (pointer: coarse)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const overlay = document.createElement("div");
   overlay.className = "splash";
@@ -243,12 +264,19 @@ function renderHome(data) {
   if (grid) (h.bestPhotos || []).forEach((file) => grid.appendChild(media(file, "")));
 }
 
+/* every sub-page: look for slug-1.jpg through slug-50.jpg */
 function renderPage(data, slug) {
   const page = (data.pages || []).find((p) => p.slug === slug);
   const title = document.getElementById("pageTitle");
-  if (page && title) title.textContent = page.title;
+  if (title && page) title.textContent = page.title;
+
   const grid = document.getElementById("collageGrid");
-  if (grid && page) (page.images || []).forEach((file) => grid.appendChild(media(file, "")));
+  if (!grid) return;
+
+  const base = page ? page.slug : slug;
+  for (let i = 1; i <= 50; i++) {
+    grid.appendChild(autoMedia(base + "-" + i + ".jpg"));
+  }
 }
 
 function renderSocial(data) {
