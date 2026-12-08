@@ -50,8 +50,21 @@ function renderTopbar(data) {
     nav.appendChild(a);
   });
 
+  const burger = document.createElement("button");
+  burger.className = "burger";
+  burger.type = "button";
+  burger.setAttribute("aria-label", "Menu");
+  burger.setAttribute("aria-expanded", "false");
+  burger.innerHTML = "<span></span><span></span><span></span>";
+  burger.addEventListener("click", () => {
+    const open = nav.classList.toggle("is-open");
+    burger.classList.toggle("is-open", open);
+    burger.setAttribute("aria-expanded", String(open));
+  });
+
   bar.appendChild(logo);
   bar.appendChild(nav);
+  bar.appendChild(burger);
 }
 
 function renderWork() {
@@ -70,63 +83,40 @@ function renderFooter() {
   if (!f) return;
   f.innerHTML =
     '<a href="mailto:Malachi@MalachiShotThat.org">Malachi@MalachiShotThat.org</a>' +
-    '<span>© ' + new Date().getFullYear() + ' Malachi Clark</span>';
+    '<div class="site-footer__right">' +
+    '<a href="https://www.instagram.com/malachishotthat" target="_blank" rel="noopener">Instagram</a>' +
+    '<span>© ' + new Date().getFullYear() + ' Malachi Clark</span>' +
+    '</div>';
 }
 
-/* ---------- slideshow: JS owns the centring ---------- */
+/* ---------- slideshow: buttons only ---------- */
 function setupSlideshow(track) {
+  const viewport = track.parentElement;
   const slides = () => Array.from(track.querySelectorAll(".media"));
+  let index = 0;
 
-  const centre = (index, smooth) => {
+  const apply = () => {
     const list = slides();
     if (!list.length) return;
-    const i = Math.max(0, Math.min(index, list.length - 1));
-    const s = list[i];
-    const left = s.offsetLeft - (track.clientWidth - s.clientWidth) / 2;
-
-    if (smooth) {
-      track.scrollTo({ left, behavior: "smooth" });
-    } else {
-      const prev = track.style.scrollBehavior;
-      track.style.scrollBehavior = "auto";
-      track.scrollLeft = left;
-      track.style.scrollBehavior = prev;
-    }
+    index = Math.max(0, Math.min(index, list.length - 1));
+    const s = list[index];
+    const offset = s.offsetLeft - (viewport.clientWidth - s.clientWidth) / 2;
+    track.style.transform = "translateX(" + (-offset) + "px)";
   };
 
-  const nearest = () => {
-    const list = slides();
-    const mid = track.scrollLeft + track.clientWidth / 2;
-    let best = 0;
-    let bestD = Infinity;
-    list.forEach((s, i) => {
-      const c = s.offsetLeft + s.clientWidth / 2;
-      const d = Math.abs(c - mid);
-      if (d < bestD) { bestD = d; best = i; }
-    });
-    return best;
-  };
-
-  const recentre = () => centre(nearest(), false);
-
-  requestAnimationFrame(() => centre(0, false));
-  window.addEventListener("load", recentre);
-  window.addEventListener("resize", recentre);
-  window.addEventListener("orientationchange", () => setTimeout(recentre, 250));
+  requestAnimationFrame(apply);
+  window.addEventListener("load", apply);
+  window.addEventListener("resize", apply);
+  window.addEventListener("orientationchange", () => setTimeout(apply, 250));
 
   if ("ResizeObserver" in window) {
-    new ResizeObserver(recentre).observe(track);
+    new ResizeObserver(apply).observe(viewport);
   }
-
-  slides().forEach((s) => {
-    const img = s.querySelector("img");
-    if (img) img.addEventListener("load", recentre);
-  });
 
   const prev = document.getElementById("slidePrev");
   const next = document.getElementById("slideNext");
-  if (prev) prev.addEventListener("click", () => centre(nearest() - 1, true));
-  if (next) next.addEventListener("click", () => centre(nearest() + 1, true));
+  if (prev) prev.addEventListener("click", () => { index -= 1; apply(); });
+  if (next) next.addEventListener("click", () => { index += 1; apply(); });
 }
 
 /* ---------- full-screen viewer ---------- */
@@ -170,6 +160,16 @@ function initLightbox() {
     const target = e.target.closest(".collage__grid img");
     if (!target) return;
     open(target.currentSrc || target.src, target.alt);
+  });
+}
+
+/* ---------- casual save deterrents ---------- */
+function protectImages() {
+  document.addEventListener("contextmenu", (e) => {
+    if (e.target.closest("img")) e.preventDefault();
+  });
+  document.addEventListener("dragstart", (e) => {
+    if (e.target.closest("img")) e.preventDefault();
   });
 }
 
@@ -248,6 +248,7 @@ async function load() {
   renderTopbar(data);
   renderFooter();
   initLightbox();
+  protectImages();
 
   const slug = document.body.dataset.page;
   if (!slug || slug === "home") {
