@@ -1,4 +1,5 @@
 {
+  "logo": "/LogoTrans.svg",
   "nav": [
     { "label": "Home", "href": "/" },
     { "label": "Basketball", "href": "/basketball" },
