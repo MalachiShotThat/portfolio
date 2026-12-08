@@ -10,7 +10,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
@@ -24,10 +24,13 @@ body {
 
 a { color: inherit; text-decoration: none; }
 
+/* blocks iOS long-press save menu, drag and selection */
 img {
   -webkit-user-drag: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  max-width: 100%;
 }
 
 .label {
@@ -145,7 +148,7 @@ img {
 
 .card__media img { width: 100%; height: auto; display: block; }
 
-/* ---------- slideshow: buttons only ---------- */
+/* ---------- slideshow ---------- */
 .slideshow { position: relative; padding-bottom: clamp(2rem, 5vw, 4rem); }
 
 .slideshow__viewport { overflow: hidden; }
@@ -367,6 +370,44 @@ body:not([data-page="home"]) .collage__grid { columns: 2; }
 
 .lightbox__close:hover { background: rgba(255, 255, 255, 0.24); }
 
+/* ---------- splash ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: #000;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.5s ease;
+}
+
+.splash.is-done { opacity: 0; pointer-events: none; }
+
+.splash video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.splash__skip {
+  position: absolute;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  right: 1.5rem;
+  padding: 0.7rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
 /* ---------- tablet ---------- */
 @media (max-width: 900px) {
   .topbar { gap: 0.75rem; padding: 0.85rem var(--pad); }
@@ -416,4 +457,10 @@ body:not([data-page="home"]) .collage__grid { columns: 2; }
   .logo img { width: 38px; height: 38px; }
   .site-footer { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
   .social__grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .slideshow__track { transition: none; }
+  .splash { display: none; }
 }
