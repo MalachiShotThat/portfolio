@@ -1,11 +1,12 @@
 const $ = (s, r = document) => r.querySelector(s);
 
-const logoHref = (data) => (data && data.logo) || "/logo.png";
+const logoHref = (data) => (data && data.logo) || "/LogoTrans.svg";
 
 function applyFavicon(href) {
-  document.querySelectorAll('link[rel="icon"]').forEach((l) => l.remove());
+  document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach((l) => l.remove());
   const link = document.createElement("link");
   link.rel = "icon";
+  link.type = href.toLowerCase().endsWith(".svg") ? "image/svg+xml" : "image/png";
   link.href = href;
   document.head.appendChild(link);
 }
@@ -72,6 +73,58 @@ function renderFooter() {
     '<span>© ' + new Date().getFullYear() + ' Malachi Clark</span>';
 }
 
+/* ---------- slideshow centring ---------- */
+
+function slideIndex(track) {
+  const slides = Array.from(track.querySelectorAll(".media"));
+  if (!slides.length) return 0;
+  const center = track.scrollLeft + track.clientWidth / 2;
+  let best = 0;
+  let bestDist = Infinity;
+  slides.forEach((s, i) => {
+    const c = s.offsetLeft + s.clientWidth / 2;
+    const d = Math.abs(c - center);
+    if (d < bestDist) { bestDist = d; best = i; }
+  });
+  return best;
+}
+
+function centerSlide(track, index) {
+  const slides = track.querySelectorAll(".media");
+  const slide = slides[index];
+  if (!slide) return;
+  const target = slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
+  track.scrollTo({ left: Math.max(0, target), behavior: "auto" });
+}
+
+function initSlideshow(track) {
+  const recenter = () => centerSlide(track, slideIndex(track));
+
+  requestAnimationFrame(() => centerSlide(track, 0));
+
+  const firstImg = track.querySelector("img");
+  if (firstImg) {
+    if (firstImg.complete) recenter();
+    else firstImg.addEventListener("load", recenter, { once: true });
+  }
+
+  let t;
+  window.addEventListener("resize", () => {
+    clearTimeout(t);
+    t = setTimeout(recenter, 120);
+  });
+
+  const prev = document.getElementById("slidePrev");
+  const next = document.getElementById("slideNext");
+  const step = () => {
+    const first = track.querySelector(".media");
+    return first ? first.getBoundingClientRect().width + 20 : 400;
+  };
+
+  if (prev) prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+  if (next) next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+}
+
 function renderHome(data) {
   const h = data.home || {};
 
@@ -82,21 +135,13 @@ function renderHome(data) {
   if (p && h.portrait) p.appendChild(media(h.portrait.file, ""));
 
   const track = document.getElementById("slideTrack");
-  if (track) (h.slideshow || []).forEach((file) => track.appendChild(media(file, "")));
+  if (track) {
+    (h.slideshow || []).forEach((file) => track.appendChild(media(file, "")));
+    initSlideshow(track);
+  }
 
   const grid = document.getElementById("collageGrid");
   if (grid) (h.bestPhotos || []).forEach((file) => grid.appendChild(media(file, "")));
-
-  const prev = document.getElementById("slidePrev");
-  const next = document.getElementById("slideNext");
-  if (track && prev && next) {
-    const step = () => {
-      const first = track.querySelector(".media");
-      return first ? first.getBoundingClientRect().width + 20 : 400;
-    };
-    prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
-    next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
-  }
 }
 
 function renderPage(data, slug) {
