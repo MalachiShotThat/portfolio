@@ -1,5 +1,6 @@
 {
   "logo": "/LogoTrans.svg",
+  "splash": { "video": "splash.mp4", "poster": "splash-poster.jpg" },
   "nav": [
     { "label": "Home", "href": "/" },
     { "label": "Basketball", "href": "/basketball" },
