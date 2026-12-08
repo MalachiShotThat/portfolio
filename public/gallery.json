@@ -16,10 +16,10 @@
     "bestPhotos": ["best-1.jpg", "best-2.jpg", "best-3.jpg", "best-4.jpg", "best-5.jpg", "best-6.jpg"]
   },
   "pages": [
-    { "slug": "basketball", "title": "Basketball", "images": ["basketball-1.jpg", "basketball-2.jpg", "basketball-3.jpg", "basketball-4.jpg", "basketball-5.jpg", "basketball-6.jpg"] },
-    { "slug": "football", "title": "Football", "images": ["football-1.jpg", "football-2.jpg", "football-3.jpg", "football-4.jpg", "football-5.jpg", "football-6.jpg"] },
-    { "slug": "volleyball", "title": "Volleyball", "images": ["volleyball-1.jpg", "volleyball-2.jpg", "volleyball-3.jpg", "volleyball-4.jpg", "volleyball-5.jpg", "volleyball-6.jpg"] },
-    { "slug": "portrait", "title": "Portrait", "images": ["portrait-1.jpg", "portrait-2.jpg", "portrait-3.jpg", "portrait-4.jpg"] }
+    { "slug": "basketball", "title": "Basketball" },
+    { "slug": "football", "title": "Football" },
+    { "slug": "volleyball", "title": "Volleyball" },
+    { "slug": "portrait", "title": "Portrait" }
   ],
   "social": {
     "link": {
